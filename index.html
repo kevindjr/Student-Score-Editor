@@ -1,0 +1,247 @@
+<!doctype html>
+<html>
+<head>
+    <title>JQuery Assignment 1</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="data.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid black;
+            border-radius: 4px;
+            overflow: hidden;
+            width: 60%;
+        }
+
+        table tr th,
+        table tr td {
+            border: 1px solid black;
+            padding: 5px 4px;
+        }
+
+        input {
+            width: 50px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div>
+    <table>
+
+        <thead>
+            <tr>
+                <th style="width:5%">ID</th>
+                <th style="width:30%">Name</th>
+                <th>Midterm</th>
+                <th>Final</th>
+                <th>Total</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+
+        <tbody id="table-body"></tbody>
+
+    </table>
+</div>
+
+
+<script>
+
+$(document).ready(function(){
+
+
+    // Function to calculate grade
+    function calculateGrade(total){
+
+        if(total >= 80){
+            return "A";
+        }
+        else if(total >= 70){
+            return "B";
+        }
+        else if(total >= 60){
+            return "C";
+        }
+        else if(total >= 50){
+            return "D";
+        }
+        else{
+            return "F";
+        }
+
+    }
+
+
+    // Display students
+    students.forEach(function(student){
+
+
+        let total = student.midterm + student.final;
+
+        let grade = calculateGrade(total);
+
+
+        $("#table-body").append(`
+
+            <tr>
+
+                <td>${student.id}</td>
+
+                <td>${student.name}</td>
+
+                <td class="midterm" data-id="${student.id}">
+                    ${student.midterm}
+                </td>
+
+                <td class="final" data-id="${student.id}">
+                    ${student.final}
+                </td>
+
+                <td>${total}</td>
+
+                <td>${grade}</td>
+
+            </tr>
+
+        `);
+
+
+    });
+
+
+
+    // Click Midterm or Final to edit
+    $(document).on("click",".midterm,.final",function(){
+
+
+        let cell = $(this);
+
+
+        // prevent multiple input
+        if(cell.find("input").length > 0){
+            return;
+        }
+
+
+        let oldScore = cell.text().trim();
+
+
+        cell.html(`
+            <input type="number" value="${oldScore}">
+        `);
+
+
+        let input = cell.find("input");
+
+        input.focus();
+
+
+
+        input.on("keydown",function(e){
+
+
+
+            // ENTER SAVE
+            if(e.key === "Enter"){
+
+
+                let newScore = parseInt(input.val());
+
+
+                // validation 0-50
+                if(isNaN(newScore) || newScore < 0 || newScore > 50){
+
+                    cell.text(oldScore);
+
+                    return;
+                }
+
+
+
+                let id = cell.data("id");
+
+
+
+                let student = students.find(function(s){
+
+                    return s.id == id;
+
+                });
+
+
+
+                // update data
+                if(cell.hasClass("midterm")){
+
+                    student.midterm = newScore;
+
+                }
+                else{
+
+                    student.final = newScore;
+
+                }
+
+
+
+                // update total and grade
+
+                let total = student.midterm + student.final;
+
+                let grade = calculateGrade(total);
+
+
+
+                // update cell
+
+                cell.text(newScore);
+
+
+
+                let row = cell.closest("tr");
+
+
+
+                row.find("td").eq(4).text(total);
+
+                row.find("td").eq(5).text(grade);
+
+
+
+            }
+
+
+
+
+            // ESC CANCEL
+
+            else if(e.key === "Escape"){
+
+
+                cell.text(oldScore);
+
+
+            }
+
+
+
+        });
+
+    });
+
+});
+</script>
+
+
+</body>
+</html>
